@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0" />
+<title>HADID DENTAL LAB</title>
+<meta name="description" content="Laboratoriya nazorati — shifokorlar, ishlar va to'lovlar hisobi" />
+
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#0B1526" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="HADID DENTAL LAB" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="icon" href="icon-192.png" />
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+  :root {
+    --navy: #0B1526;
+    --navy-elevated: #101F38;
+    --navy-card: #132444;
+    --hairline: #223354;
+    --gold: #C9A24B;
+    --gold-light: #E8C97A;
+    --gold-dim: rgba(201,162,75,0.14);
+    --steel: #7C8DA6;
+    --ink: #F2F0E9;
+    --ink-dim: #9BA8BE;
+    --ink-faint: #5E6C85;
+    --danger: #C4623F;
+    --danger-dim: rgba(196,98,63,0.14);
+    --go: #5F9E77;
+    --go-dim: rgba(95,158,119,0.14);
+    --display-font: 'Cormorant Garamond', 'Fraunces', Georgia, serif;
+    --body-font: 'Inter', -apple-system, system-ui, sans-serif;
+    --mono-font: 'JetBrains Mono', 'SF Mono', monospace;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: #000103;
+    font-family: var(--body-font);
+    overflow: hidden;
+    height: 100%;
+    overscroll-behavior: none;
+  }
+
+  #app {
+    height: 100vh; height: 100dvh;
+    background: var(--navy);
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+
+  .screen { display: none; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; flex-direction: column; }
+  .screen.active { display: flex; }
+
+  ::-webkit-scrollbar { width: 0px; }
+
+  /* ============ TOP BAR ============ */
+  .top-bar {
+    padding: calc(18px + env(safe-area-inset-top,0px)) 20px 16px;
+    border-bottom: 1px solid var(--hairline);
+    background: linear-gradient(180deg, var(--navy-elevated), var(--navy));
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .top-bar-left { display: flex; align-items: center; gap: 11px; }
+  .brand-mark {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(160deg, var(--gold-light), var(--gold));
+    color: var(--navy); display: flex; align-items: center; justify-content: center;
+    font-family: var(--display-font); font-weight: 700; font-size: 19px;
+    flex-shrink: 0; box-shadow: 0 3px 10px rgba(201,162,75,0.25);
+  }
+  .brand-text-eyebrow { font-size: 9.5px; letter-spacing: 0.14em; color: var(--steel); font-weight: 700; text-transform: uppercase; }
+  .brand-text-title { font-family: var(--display-font); font-size: 19px; font-weight: 700; color: var(--gold-light); letter-spacing: 0.01em; line-height: 1.15; }
+  .top-bar-sub { font-size: 10.5px; color: var(--ink-faint); text-align: right; line-height: 1.4; }
+
+  /* ============ DOCTOR LIST SCREEN ============ */
+  .list-toolbar { padding: 16px 20px 0; flex-shrink: 0; }
+
+  .summary-strip { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .summary-cell { background: var(--navy-card); border: 1px solid var(--hairline); border-radius: 14px; padding: 11px 10px; }
+  .summary-label { font-size: 9.5px; color: var(--steel); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .summary-value { font-family: var(--mono-font); font-size: 15px; color: var(--ink); font-weight: 700; margin-top: 4px; }
+  .summary-value.debt { color: #E29A7F; }
+
+  .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .search-input-wrap { flex: 1; position: relative; }
+  .search-input {
+    width: 100%; background: var(--navy-card); border: 1px solid var(--hairline);
+    border-radius: 12px; padding: 10px 12px 10px 34px; color: var(--ink); font-size: 14px;
+    font-family: var(--body-font);
+  }
+  .search-input::placeholder { color: var(--ink-faint); }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--ink-faint); font-size: 14px; }
+  .add-doctor-btn {
+    width: 42px; height: 42px; border-radius: 12px; background: var(--gold);
+    border: none; color: var(--navy); font-size: 21px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+  }
+
+  .sort-row { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
+  .sort-chip {
+    flex-shrink: 0; padding: 6px 12px; border-radius: 100px; font-size: 12px; font-weight: 600;
+    background: var(--navy-card); border: 1px solid var(--hairline); color: var(--ink-dim); cursor: pointer;
+    white-space: nowrap;
+  }
+  .sort-chip.active { background: var(--gold-dim); border-color: rgba(201,162,75,0.4); color: var(--gold-light); }
+
+  .doctor-list { padding: 0 20px 20px; }
+  .doctor-card {
+    background: var(--navy-card); border: 1px solid var(--hairline); border-radius: 16px;
+    padding: 14px 16px; margin-bottom: 10px; cursor: pointer;
+  }
+  .doctor-card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .doctor-name { font-family: var(--display-font); font-size: 19px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+  .doctor-clinic { font-size: 12px; color: var(--ink-dim); margin-top: 2px; }
+  .doctor-debt-badge {
+    font-family: var(--mono-font); font-size: 12.5px; font-weight: 700; padding: 4px 10px;
+    border-radius: 100px; flex-shrink: 0; white-space: nowrap;
+  }
+  .doctor-debt-badge.has-debt { background: var(--danger-dim); color: #E29A7F; }
+  .doctor-debt-badge.clear { background: var(--go-dim); color: #8FC4A4; }
+  .doctor-card-stats { display: flex; gap: 16px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hairline); }
+  .doctor-stat { }
+  .doctor-stat-label { font-size: 10px; color: var(--steel); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+  .doctor-stat-value { font-family: var(--mono-font); font-size: 13.5px; color: var(--ink-dim); font-weight: 600; margin-top: 2px; }
+  .doctor-last-work { font-size: 10.5px; color: var(--ink-faint); margin-top: 8px; }
+
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: 70px 30px; text-align: center;
+  }
+  .empty-icon { font-size: 34px; opacity: 0.6; }
+  .empty-title { font-family: var(--display-font); font-size: 19px; color: var(--ink); font-weight: 700; }
+  .empty-text { font-size: 13px; color: var(--ink-faint); line-height: 1.5; }
+
+  /* ============ DOCTOR DETAIL SCREEN ============ */
+  .detail-header {
+    padding: calc(14px + env(safe-area-inset-top,0px)) 20px 16px;
+    border-bottom: 1px solid var(--hairline);
+    background: linear-gradient(180deg, var(--navy-elevated), var(--navy));
+    flex-shrink: 0;
+  }
+  .back-btn {
+    background: none; border: none; color: var(--gold-light); font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 4px 0 12px; font-family: var(--body-font);
+  }
+  .detail-name-row { display: flex; justify-content: space-between; align-items: flex-start; }
+  .detail-name { font-family: var(--display-font); font-size: 25px; font-weight: 700; color: var(--ink); }
+  .detail-clinic { font-size: 13px; color: var(--ink-dim); margin-top: 2px; }
+  .detail-menu-btn {
+    width: 34px; height: 34px; border-radius: 10px; background: var(--navy-card);
+    border: 1px solid var(--hairline); color: var(--ink-dim); display: flex; align-items: center;
+    justify-content: center; cursor: pointer; font-size: 16px;
+  }
+
+  .detail-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+  .detail-stat-cell { background: var(--navy-card); border: 1px solid var(--hairline); border-radius: 13px; padding: 10px 8px; text-align: center; }
+  .detail-stat-label { font-size: 9px; color: var(--steel); text-transform: uppercase; font-weight: 700; letter-spacing: 0.03em; }
+  .detail-stat-value { font-family: var(--mono-font); font-size: 13.5px; color: var(--ink); font-weight: 700; margin-top: 4px; }
+  .detail-stat-value.debt { color: #E29A7F; }
+  .detail-stat-value.paid { color: #8FC4A4; }
+
+  .detail-tabs { display: flex; background: var(--navy-card); border-radius: 12px; padding: 3px; border: 1px solid var(--hairline); margin: 16px 20px 0; }
+  .detail-tab { flex: 1; padding: 9px 0; border-radius: 9px; background: transparent; border: none; color: var(--ink-dim); font-size: 13px; font-weight: 700; cursor: pointer; font-family: var(--body-font); }
+  .detail-tab.active { background: var(--gold-dim); color: var(--gold-light); }
+
+  .detail-content { padding: 16px 20px 100px; }
+
+  .entry-card {
+    background: var(--navy-card); border: 1px solid var(--hairline); border-radius: 15px;
+    padding: 13px 15px; margin-bottom: 9px;
+  }
+  .entry-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .entry-type { font-size: 14px; color: var(--ink); font-weight: 600; }
+  .entry-date { font-size: 11px; color: var(--ink-faint); margin-top: 2px; }
+  .entry-amount { font-family: var(--mono-font); font-size: 15px; color: var(--gold-light); font-weight: 700; text-align: right; white-space: nowrap; }
+  .entry-qty { font-size: 11px; color: var(--ink-dim); text-align: right; margin-top: 2px; }
+  .entry-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hairline); }
+  .status-toggle {
+    font-size: 11.5px; font-weight: 700; padding: 5px 12px; border-radius: 100px; cursor: pointer; border: none;
+    font-family: var(--body-font);
+  }
+  .status-toggle.paid { background: var(--go-dim); color: #8FC4A4; }
+  .status-toggle.pending { background: var(--danger-dim); color: #E29A7F; }
+  .entry-delete { background: none; border: none; color: var(--ink-faint); font-size: 12px; cursor: pointer; padding: 4px 6px; }
+
+  .payment-card {
+    background: var(--navy-card); border: 1px solid var(--hairline); border-radius: 15px;
+    padding: 13px 15px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: flex-start;
+  }
+  .payment-amount { font-family: var(--mono-font); font-size: 16px; color: #8FC4A4; font-weight: 700; }
+  .payment-date { font-size: 11px; color: var(--ink-faint); margin-top: 3px; }
+  .payment-note { font-size: 12px; color: var(--ink-dim); margin-top: 5px; line-height: 1.4; }
+
+  .fab-btn {
+    position: fixed; bottom: calc(22px + env(safe-area-inset-bottom,0px)); right: 20px;
+    width: 56px; height: 56px; border-radius: 50%; background: var(--gold);
+    border: none; color: var(--navy); font-size: 26px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(201,162,75,0.35); z-index: 20;
+  }
+
+  /* ============ MODALS / SHEETS ============ */
+  .sheet-overlay {
+    display: none; position: fixed; inset: 0; z-index: 60;
+    background: rgba(0,1,3,0.78); align-items: flex-end; justify-content: center;
+  }
+  .sheet-overlay.show { display: flex; animation: fadein 0.2s ease; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  .sheet {
+    width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
+    background: var(--navy-elevated); border-radius: 24px 24px 0 0;
+    border: 1px solid var(--hairline); border-bottom: none;
+    padding: 20px 22px calc(24px + env(safe-area-inset-bottom,0px));
+  }
+  .sheet-handle { width: 36px; height: 4px; border-radius: 2px; background: var(--hairline); margin: 0 auto 16px; }
+  .sheet-title { font-family: var(--display-font); font-size: 21px; font-weight: 700; color: var(--ink); margin-bottom: 16px; }
+
+  .field-label { font-size: 11.5px; font-weight: 700; color: var(--steel); text-transform: uppercase; letter-spacing: 0.05em; margin: 14px 0 7px; }
+  .field-label:first-of-type { margin-top: 0; }
+  .field-input {
+    width: 100%; background: var(--navy-card); border: 1px solid var(--hairline);
+    border-radius: 12px; padding: 12px 14px; color: var(--ink); font-size: 15px; font-family: var(--body-font);
+  }
+  .field-input::placeholder { color: var(--ink-faint); }
+  textarea.field-input { resize: none; min-height: 64px; font-family: var(--body-font); }
+
+  .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .type-chip {
+    padding: 11px 10px; border-radius: 12px; background: var(--navy-card); border: 1.5px solid var(--hairline);
+    color: var(--ink-dim); font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: center; line-height: 1.3;
+  }
+  .type-chip.selected { border-color: var(--gold); background: var(--gold-dim); color: var(--gold-light); }
+
+  .qty-stepper { display: flex; align-items: center; gap: 14px; }
+  .qty-btn {
+    width: 38px; height: 38px; border-radius: 10px; background: var(--navy-card);
+    border: 1px solid var(--hairline); color: var(--ink); font-size: 18px; display: flex;
+    align-items: center; justify-content: center; cursor: pointer;
+  }
+  .qty-value { font-family: var(--mono-font); font-size: 18px; color: var(--ink); font-weight: 700; min-width: 30px; text-align: center; }
+
+  .sheet-primary-btn {
+    margin-top: 22px; width: 100%; padding: 14px 0; border-radius: 14px;
+    background: var(--gold); border: none; color: var(--navy); font-size: 15px; font-weight: 700;
+    cursor: pointer; font-family: var(--body-font);
+  }
+  .sheet-primary-btn:disabled { opacity: 0.35; }
+  .sheet-secondary-btn {
+    margin-top: 10px; width: 100%; padding: 13px 0; border-radius: 14px;
+    background: transparent; border: 1px solid var(--hairline); color: var(--ink-dim); font-size: 14px; font-weight: 600;
+    cursor: pointer; font-family: var(--body-font);
+  }
+  .sheet-danger-btn {
+    margin-top: 10px; width: 100%; padding: 13px 0; border-radius: 14px;
+    background: var(--danger-dim); border: 1px solid rgba(196,98,63,0.3); color: #E29A7F; font-size: 14px; font-weight: 600;
+    cursor: pointer; font-family: var(--body-font);
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- DOCTOR LIST SCREEN -->
+  <div id="screen-list" class="screen active">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <div class="brand-mark">H</div>
+        <div>
+          <div class="brand-text-eyebrow">Laboratoriya nazorati</div>
+          <div class="brand-text-title">HADID DENTAL LAB</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="list-toolbar">
+      <div class="summary-strip">
+        <div class="summary-cell">
+          <div class="summary-label">Shifokorlar</div>
+          <div class="summary-value" id="sum-doctors">0</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Jami tushum</div>
+          <div class="summary-value" id="sum-revenue">0</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Jami qarz</div>
+          <div class="summary-value debt" id="sum-debt">0</div>
+        </div>
+      </div>
+
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <span class="search-icon">⌕</span>
+          <input class="field-input search-input" id="search-input" placeholder="Ism yoki klinika bo'yicha qidirish" />
+        </div>
+        <button class="add-doctor-btn" id="add-doctor-btn">+</button>
+      </div>
+
+      <div class="sort-row">
+        <button class="sort-chip active" data-sort="recent">So'nggi ish</button>
+        <button class="sort-chip" data-sort="debt">Qarz bo'yicha</button>
+        <button class="sort-chip" data-sort="count">Ish soni</button>
+        <button class="sort-chip" data-sort="name">Ism (A-Z)</button>
+      </div>
+    </div>
+
+    <div class="doctor-list" id="doctor-list"></div>
+    <div class="empty-state" id="empty-state" style="display:none;">
+      <div class="empty-icon">🦷</div>
+      <div class="empty-title">Shifokorlar yo'q</div>
+      <div class="empty-text">Yuqoridagi + tugmasi orqali birinchi shifokorni qo'shing</div>
+    </div>
+  </div>
+
+  <!-- DOCTOR DETAIL SCREEN -->
+  <div id="screen-detail" class="screen">
+    <div class="detail-header">
+      <button class="back-btn" id="back-btn">← Orqaga</button>
+      <div class="detail-name-row">
+        <div>
+          <div class="detail-name" id="detail-name">—</div>
+          <div class="detail-clinic" id="detail-clinic">—</div>
+        </div>
+        <button class="detail-menu-btn" id="detail-menu-btn">⋯</button>
+      </div>
+      <div class="detail-stats">
+        <div class="detail-stat-cell">
+          <div class="detail-stat-label">Ishlar</div>
+          <div class="detail-stat-value" id="detail-work-count">0</div>
+        </div>
+        <div class="detail-stat-cell">
+          <div class="detail-stat-label">Jami</div>
+          <div class="detail-stat-value" id="detail-total">0</div>
+        </div>
+        <div class="detail-stat-cell">
+          <div class="detail-stat-label">To'langan</div>
+          <div class="detail-stat-value paid" id="detail-paid">0</div>
+        </div>
+        <div class="detail-stat-cell">
+          <div class="detail-stat-label">Qarz</div>
+          <div class="detail-stat-value debt" id="detail-debt">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-tabs">
+      <button class="detail-tab active" id="tab-works">Ishlar</button>
+      <button class="detail-tab" id="tab-payments">To'lovlar</button>
+    </div>
+
+    <div class="detail-content">
+      <div id="works-list"></div>
+      <div id="payments-list" style="display:none;"></div>
+    </div>
+
+    <button class="fab-btn" id="fab-add">+</button>
+  </div>
+
+</div>
+
+<!-- ADD DOCTOR SHEET -->
+<div class="sheet-overlay" id="sheet-add-doctor">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Yangi shifokor</div>
+    <div class="field-label">Ism</div>
+    <input class="field-input" id="input-doctor-name" placeholder="Masalan: Dr. Aziz Rahimov" />
+    <div class="field-label">Klinika nomi</div>
+    <input class="field-input" id="input-doctor-clinic" placeholder="Masalan: Quva stomatologiya" />
+    <button class="sheet-primary-btn" id="save-doctor-btn" disabled>Qo'shish</button>
+    <button class="sheet-secondary-btn" id="cancel-doctor-btn">Bekor qilish</button>
+  </div>
+</div>
+
+<!-- ADD WORK SHEET -->
+<div class="sheet-overlay" id="sheet-add-work">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Yangi ish</div>
+
+    <div class="field-label">Ish turi</div>
+    <div class="type-grid" id="work-type-grid"></div>
+
+    <div class="field-label">Sana</div>
+    <input class="field-input" type="date" id="input-work-date" />
+
+    <div class="field-label">Soni</div>
+    <div class="qty-stepper">
+      <button class="qty-btn" id="qty-minus">−</button>
+      <span class="qty-value" id="qty-value">1</span>
+      <button class="qty-btn" id="qty-plus">+</button>
+    </div>
+
+    <div class="field-label">Narxi (bir donasi, so'm)</div>
+    <input class="field-input" type="number" inputmode="numeric" id="input-work-price" placeholder="Masalan: 150000" />
+
+    <button class="sheet-primary-btn" id="save-work-btn" disabled>Ishni qo'shish</button>
+    <button class="sheet-secondary-btn" id="cancel-work-btn">Bekor qilish</button>
+  </div>
+</div>
+
+<!-- ADD PAYMENT SHEET -->
+<div class="sheet-overlay" id="sheet-add-payment">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">To'lov qo'shish</div>
+
+    <div class="field-label">Sana</div>
+    <input class="field-input" type="date" id="input-payment-date" />
+
+    <div class="field-label">Summa (so'm)</div>
+    <input class="field-input" type="number" inputmode="numeric" id="input-payment-amount" placeholder="Masalan: 500000" />
+
+    <div class="field-label">Izoh (ixtiyoriy)</div>
+    <textarea class="field-input" id="input-payment-note" placeholder="Masalan: naqd, oylik hisob-kitob..."></textarea>
+
+    <button class="sheet-primary-btn" id="save-payment-btn" disabled>To'lovni saqlash</button>
+    <button class="sheet-secondary-btn" id="cancel-payment-btn">Bekor qilish</button>
+  </div>
+</div>
+
+<!-- DOCTOR MENU SHEET -->
+<div class="sheet-overlay" id="sheet-doctor-menu">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Shifokor sozlamalari</div>
+    <button class="sheet-secondary-btn" id="edit-doctor-btn" style="margin-top:0;">Ma'lumotlarni tahrirlash</button>
+    <button class="sheet-danger-btn" id="delete-doctor-btn">Shifokorni o'chirish</button>
+    <button class="sheet-secondary-btn" id="close-doctor-menu-btn">Yopish</button>
+  </div>
+</div>
+
+<script>
+/* ============================= DATA ============================= */
+
+const WORK_TYPES = [
+  "Metall-keramika",
+  "Sirkon",
+  "Sariq titanli koronka",
+  "To'liq quyma sariq koronka",
+  "Funksional protez",
+  "Bioplast",
+  "Valplast",
+  "Simplex",
+  "Byugelniy",
+  "Oddiy qattiq protez",
+  "Yumshoq protez",
+  "T-kristall",
+  "Quyma shtift",
+  "Viner",
+  "Vaqtinchalik plastmassa tishlar",
+];
+
+/* ============================= STORAGE ============================= */
+
+const DOCTORS_KEY = "hadid_doctors_v1";
+const WORKS_KEY = "hadid_works_v1";
+const PAYMENTS_KEY = "hadid_payments_v1";
+
+function loadDoctors() { try { return JSON.parse(localStorage.getItem(DOCTORS_KEY)) || []; } catch { return []; } }
+function saveDoctors(d) { localStorage.setItem(DOCTORS_KEY, JSON.stringify(d)); }
+function loadWorks() { try { return JSON.parse(localStorage.getItem(WORKS_KEY)) || []; } catch { return []; } }
+function saveWorks(w) { localStorage.setItem(WORKS_KEY, JSON.stringify(w)); }
+function loadPayments() { try { return JSON.parse(localStorage.getItem(PAYMENTS_KEY)) || []; } catch { return []; } }
+function savePayments(p) { localStorage.setItem(PAYMENTS_KEY, JSON.stringify(p)); }
+
+let doctors = loadDoctors();
+let works = loadWorks();
+let payments = loadPayments();
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+function formatSom(n) {
+  return Math.round(n).toLocaleString("en-US").replace(/,/g, " ");
+}
+
+function formatDate(iso) {
+  if (!iso) return "";
+  const [y,m,d] = iso.split("-");
+  const months = ["Yan","Fev","Mar","Apr","May","Iyun","Iyul","Avg","Sen","Okt","Noy","Dek"];
+  return `${parseInt(d)} ${months[parseInt(m)-1]} ${y}`;
+}
+
+/* ============================= DOCTOR CALCULATIONS ============================= */
+
+function doctorWorks(docId) { return works.filter(w => w.doctorId === docId); }
+function doctorPayments(docId) { return payments.filter(p => p.doctorId === docId); }
+
+function doctorTotals(docId) {
+  const w = doctorWorks(docId);
+  const p = doctorPayments(docId);
+  const totalWork = w.reduce((s,x) => s + x.price * x.qty, 0);
+  const totalPaid = p.reduce((s,x) => s + x.amount, 0);
+  const debt = Math.max(0, totalWork - totalPaid);
+  const lastWorkDate = w.length ? w.map(x=>x.date).sort().reverse()[0] : null;
+  return { workCount: w.length, totalWork, totalPaid, debt, lastWorkDate };
+}
+
+/* ============================= NAVIGATION ============================= */
+
+const screenList = document.getElementById("screen-list");
+const screenDetail = document.getElementById("screen-detail");
+let currentDoctorId = null;
+
+function showList() {
+  screenDetail.classList.remove("active");
+  screenList.classList.add("active");
+  currentDoctorId = null;
+  renderDoctorList();
+}
+
+function showDetail(docId) {
+  currentDoctorId = docId;
+  screenList.classList.remove("active");
+  screenDetail.classList.add("active");
+  renderDetail();
+}
+
+document.getElementById("back-btn").addEventListener("click", showList);
+
+/* ============================= DOCTOR LIST RENDER ============================= */
+
+const doctorListEl = document.getElementById("doctor-list");
+const emptyStateEl = document.getElementById("empty-state");
+const searchInput = document.getElementById("search-input");
+let currentSort = "recent";
+
+document.querySelectorAll(".sort-chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll(".sort-chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    currentSort = chip.dataset.sort;
+    renderDoctorList();
+  });
+});
+searchInput.addEventListener("input", renderDoctorList);
+
+function renderSummary() {
+  const totalRevenue = works.reduce((s,x) => s + x.price * x.qty, 0);
+  const totalPaid = payments.reduce((s,x) => s + x.amount, 0);
+  const totalDebt = Math.max(0, totalRevenue - totalPaid);
+  document.getElementById("sum-doctors").textContent = doctors.length;
+  document.getElementById("sum-revenue").textContent = formatSom(totalRevenue);
+  document.getElementById("sum-debt").textContent = formatSom(totalDebt);
+}
+
+function renderDoctorList() {
+  renderSummary();
+  const q = searchInput.value.trim().toLowerCase();
+  let list = doctors.filter(d =>
+    !q || d.name.toLowerCase().includes(q) || d.clinic.toLowerCase().includes(q)
+  );
+
+  const withTotals = list.map(d => ({ doc: d, totals: doctorTotals(d.id) }));
+
+  if (currentSort === "recent") {
+    withTotals.sort((a,b) => (b.totals.lastWorkDate || "").localeCompare(a.totals.lastWorkDate || ""));
+  } else if (currentSort === "debt") {
+    withTotals.sort((a,b) => b.totals.debt - a.totals.debt);
+  } else if (currentSort === "count") {
+    withTotals.sort((a,b) => b.totals.workCount - a.totals.workCount);
+  } else if (currentSort === "name") {
+    withTotals.sort((a,b) => a.doc.name.localeCompare(b.doc.name));
+  }
+
+  doctorListEl.innerHTML = "";
+  emptyStateEl.style.display = withTotals.length === 0 ? "flex" : "none";
+
+  withTotals.forEach(({doc, totals}) => {
+    const card = document.createElement("div");
+    card.className = "doctor-card";
+    const debtBadge = totals.debt > 0
+      ? `<span class="doctor-debt-badge has-debt">${formatSom(totals.debt)} so'm</span>`
+      : `<span class="doctor-debt-badge clear">Qarzi yo'q</span>`;
+    card.innerHTML = `
+      <div class="doctor-card-top">
+        <div>
+          <div class="doctor-name">${escapeHtml(doc.name)}</div>
+          <div class="doctor-clinic">${escapeHtml(doc.clinic)}</div>
+        </div>
+        ${debtBadge}
+      </div>
+      <div class="doctor-card-stats">
+        <div class="doctor-stat">
+          <div class="doctor-stat-label">Ishlar</div>
+          <div class="doctor-stat-value">${totals.workCount}</div>
+        </div>
+        <div class="doctor-stat">
+          <div class="doctor-stat-label">Jami</div>
+          <div class="doctor-stat-value">${formatSom(totals.totalWork)}</div>
+        </div>
+      </div>
+      ${totals.lastWorkDate ? `<div class="doctor-last-work">So'nggi ish: ${formatDate(totals.lastWorkDate)}</div>` : ""}
+    `;
+    card.addEventListener("click", () => showDetail(doc.id));
+    doctorListEl.appendChild(card);
+  });
+}
+
+function escapeHtml(s) {
+  const div = document.createElement("div");
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+/* ============================= ADD DOCTOR ============================= */
+
+const sheetAddDoctor = document.getElementById("sheet-add-doctor");
+const inputDoctorName = document.getElementById("input-doctor-name");
+const inputDoctorClinic = document.getElementById("input-doctor-clinic");
+const saveDoctorBtn = document.getElementById("save-doctor-btn");
+
+document.getElementById("add-doctor-btn").addEventListener("click", () => {
+  editingDoctorId = null;
+  inputDoctorName.value = "";
+  inputDoctorClinic.value = "";
+  saveDoctorBtn.disabled = true;
+  sheetAddDoctor.classList.add("show");
+});
+document.getElementById("cancel-doctor-btn").addEventListener("click", () => sheetAddDoctor.classList.remove("show"));
+sheetAddDoctor.addEventListener("click", (e) => { if (e.target === sheetAddDoctor) sheetAddDoctor.classList.remove("show"); });
+
+function validateDoctorForm() {
+  saveDoctorBtn.disabled = !(inputDoctorName.value.trim() && inputDoctorClinic.value.trim());
+}
+inputDoctorName.addEventListener("input", validateDoctorForm);
+inputDoctorClinic.addEventListener("input", validateDoctorForm);
+
+saveDoctorBtn.addEventListener("click", () => {
+  const name = inputDoctorName.value.trim();
+  const clinic = inputDoctorClinic.value.trim();
+  if (!name || !clinic) return;
+
+  if (editingDoctorId) {
+    const doc = doctors.find(d => d.id === editingDoctorId);
+    if (doc) { doc.name = name; doc.clinic = clinic; }
+    editingDoctorId = null;
+  } else {
+    doctors.push({ id: uid(), name, clinic, createdAt: todayISO() });
+  }
+  saveDoctors(doctors);
+  sheetAddDoctor.classList.remove("show");
+  if (currentDoctorId) renderDetail(); else renderDoctorList();
+});
+
+/* ============================= DOCTOR DETAIL ============================= */
+
+const detailName = document.getElementById("detail-name");
+const detailClinic = document.getElementById("detail-clinic");
+const worksListEl = document.getElementById("works-list");
+const paymentsListEl = document.getElementById("payments-list");
+const tabWorks = document.getElementById("tab-works");
+const tabPayments = document.getElementById("tab-payments");
+
+tabWorks.addEventListener("click", () => {
+  tabWorks.classList.add("active"); tabPayments.classList.remove("active");
+  worksListEl.style.display = "block"; paymentsListEl.style.display = "none";
+});
+tabPayments.addEventListener("click", () => {
+  tabPayments.classList.add("active"); tabWorks.classList.remove("active");
+  paymentsListEl.style.display = "block"; worksListEl.style.display = "none";
+});
+
+function renderDetail() {
+  const doc = doctors.find(d => d.id === currentDoctorId);
+  if (!doc) { showList(); return; }
+  const totals = doctorTotals(doc.id);
+
+  detailName.textContent = doc.name;
+  detailClinic.textContent = doc.clinic;
+  document.getElementById("detail-work-count").textContent = totals.workCount;
+  document.getElementById("detail-total").textContent = formatSom(totals.totalWork);
+  document.getElementById("detail-paid").textContent = formatSom(totals.totalPaid);
+  document.getElementById("detail-debt").textContent = formatSom(totals.debt);
+
+  const w = doctorWorks(doc.id).slice().sort((a,b) => b.date.localeCompare(a.date));
+  worksListEl.innerHTML = "";
+  if (w.length === 0) {
+    worksListEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">Ishlar yo'q</div><div class="empty-text">Pastdagi + tugmasi orqali birinchi ishni qo'shing</div></div>`;
+  }
+  w.forEach(entry => {
+    const card = document.createElement("div");
+    card.className = "entry-card";
+    card.innerHTML = `
+      <div class="entry-top">
+        <div>
+          <div class="entry-type">${escapeHtml(entry.type)}</div>
+          <div class="entry-date">${formatDate(entry.date)}</div>
+        </div>
+        <div>
+          <div class="entry-amount">${formatSom(entry.price * entry.qty)} so'm</div>
+          <div class="entry-qty">${entry.qty} dona × ${formatSom(entry.price)}</div>
+        </div>
+      </div>
+      <div class="entry-bottom">
+        <button class="status-toggle ${entry.paid ? 'paid' : 'pending'}" data-id="${entry.id}">
+          ${entry.paid ? "✓ To'langan" : "Kutilmoqda"}
+        </button>
+        <button class="entry-delete" data-del-work="${entry.id}">O'chirish</button>
+      </div>
+    `;
+    worksListEl.appendChild(card);
+  });
+
+  worksListEl.querySelectorAll(".status-toggle").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const entry = works.find(x => x.id === btn.dataset.id);
+      if (entry) { entry.paid = !entry.paid; saveWorks(works); renderDetail(); }
+    });
+  });
+  worksListEl.querySelectorAll("[data-del-work]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      works = works.filter(x => x.id !== btn.dataset.delWork);
+      saveWorks(works);
+      renderDetail();
+    });
+  });
+
+  const p = doctorPayments(doc.id).slice().sort((a,b) => b.date.localeCompare(a.date));
+  paymentsListEl.innerHTML = "";
+  if (p.length === 0) {
+    paymentsListEl.innerHTML = `<div class="empty-state"><div class="empty-icon">💳</div><div class="empty-title">To'lovlar yo'q</div><div class="empty-text">Shifokor to'lov qilganda shu yerga qo'shing</div></div>`;
+  }
+  p.forEach(entry => {
+    const card = document.createElement("div");
+    card.className = "payment-card";
+    card.innerHTML = `
+      <div>
+        <div class="payment-amount">+ ${formatSom(entry.amount)} so'm</div>
+        <div class="payment-date">${formatDate(entry.date)}</div>
+        ${entry.note ? `<div class="payment-note">${escapeHtml(entry.note)}</div>` : ""}
+      </div>
+      <button class="entry-delete" data-del-payment="${entry.id}">O'chirish</button>
+    `;
+    paymentsListEl.appendChild(card);
+  });
+  paymentsListEl.querySelectorAll("[data-del-payment]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      payments = payments.filter(x => x.id !== btn.dataset.delPayment);
+      savePayments(payments);
+      renderDetail();
+    });
+  });
+}
+
+/* ============================= FAB: ADD WORK OR PAYMENT ============================= */
+
+const fabAdd = document.getElementById("fab-add");
+fabAdd.addEventListener("click", () => {
+  if (tabWorks.classList.contains("active")) openAddWork();
+  else openAddPayment();
+});
+
+/* ---- Add Work ---- */
+const sheetAddWork = document.getElementById("sheet-add-work");
+const workTypeGrid = document.getElementById("work-type-grid");
+const inputWorkDate = document.getElementById("input-work-date");
+const inputWorkPrice = document.getElementById("input-work-price");
+const saveWorkBtn = document.getElementById("save-work-btn");
+const qtyValueEl = document.getElementById("qty-value");
+let selectedWorkType = null;
+let workQty = 1;
+
+function renderWorkTypeGrid() {
+  workTypeGrid.innerHTML = "";
+  WORK_TYPES.forEach(type => {
+    const chip = document.createElement("div");
+    chip.className = "type-chip" + (type === selectedWorkType ? " selected" : "");
+    chip.textContent = type;
+    chip.addEventListener("click", () => {
+      selectedWorkType = type;
+      renderWorkTypeGrid();
+      validateWorkForm();
+    });
+    workTypeGrid.appendChild(chip);
+  });
+}
+
+function openAddWork() {
+  selectedWorkType = null;
+  workQty = 1;
+  qtyValueEl.textContent = "1";
+  inputWorkDate.value = todayISO();
+  inputWorkPrice.value = "";
+  renderWorkTypeGrid();
+  validateWorkForm();
+  sheetAddWork.classList.add("show");
+}
+
+document.getElementById("qty-minus").addEventListener("click", () => {
+  workQty = Math.max(1, workQty - 1);
+  qtyValueEl.textContent = workQty;
+});
+document.getElementById("qty-plus").addEventListener("click", () => {
+  workQty += 1;
+  qtyValueEl.textContent = workQty;
+});
+
+function validateWorkForm() {
+  const priceOk = parseFloat(inputWorkPrice.value) > 0;
+  saveWorkBtn.disabled = !(selectedWorkType && inputWorkDate.value && priceOk);
+}
+inputWorkPrice.addEventListener("input", validateWorkForm);
+inputWorkDate.addEventListener("input", validateWorkForm);
+
+document.getElementById("cancel-work-btn").addEventListener("click", () => sheetAddWork.classList.remove("show"));
+sheetAddWork.addEventListener("click", (e) => { if (e.target === sheetAddWork) sheetAddWork.classList.remove("show"); });
+
+saveWorkBtn.addEventListener("click", () => {
+  const price = parseFloat(inputWorkPrice.value);
+  if (!selectedWorkType || !inputWorkDate.value || !(price > 0)) return;
+  works.push({
+    id: uid(),
+    doctorId: currentDoctorId,
+    type: selectedWorkType,
+    date: inputWorkDate.value,
+    qty: workQty,
+    price: price,
+    paid: false,
+  });
+  saveWorks(works);
+  sheetAddWork.classList.remove("show");
+  renderDetail();
+});
+
+/* ---- Add Payment ---- */
+const sheetAddPayment = document.getElementById("sheet-add-payment");
+const inputPaymentDate = document.getElementById("input-payment-date");
+const inputPaymentAmount = document.getElementById("input-payment-amount");
+const inputPaymentNote = document.getElementById("input-payment-note");
+const savePaymentBtn = document.getElementById("save-payment-btn");
+
+function openAddPayment() {
+  inputPaymentDate.value = todayISO();
+  inputPaymentAmount.value = "";
+  inputPaymentNote.value = "";
+  savePaymentBtn.disabled = true;
+  sheetAddPayment.classList.add("show");
+}
+
+function validatePaymentForm() {
+  savePaymentBtn.disabled = !(inputPaymentDate.value && parseFloat(inputPaymentAmount.value) > 0);
+}
+inputPaymentAmount.addEventListener("input", validatePaymentForm);
+inputPaymentDate.addEventListener("input", validatePaymentForm);
+
+document.getElementById("cancel-payment-btn").addEventListener("click", () => sheetAddPayment.classList.remove("show"));
+sheetAddPayment.addEventListener("click", (e) => { if (e.target === sheetAddPayment) sheetAddPayment.classList.remove("show"); });
+
+savePaymentBtn.addEventListener("click", () => {
+  const amount = parseFloat(inputPaymentAmount.value);
+  if (!inputPaymentDate.value || !(amount > 0)) return;
+  payments.push({
+    id: uid(),
+    doctorId: currentDoctorId,
+    date: inputPaymentDate.value,
+    amount: amount,
+    note: inputPaymentNote.value.trim(),
+  });
+  savePayments(payments);
+  sheetAddPayment.classList.remove("show");
+  renderDetail();
+});
+
+/* ============================= DOCTOR MENU (edit / delete) ============================= */
+
+const sheetDoctorMenu = document.getElementById("sheet-doctor-menu");
+let editingDoctorId = null;
+
+document.getElementById("detail-menu-btn").addEventListener("click", () => {
+  sheetDoctorMenu.classList.add("show");
+});
+document.getElementById("close-doctor-menu-btn").addEventListener("click", () => sheetDoctorMenu.classList.remove("show"));
+sheetDoctorMenu.addEventListener("click", (e) => { if (e.target === sheetDoctorMenu) sheetDoctorMenu.classList.remove("show"); });
+
+document.getElementById("edit-doctor-btn").addEventListener("click", () => {
+  const doc = doctors.find(d => d.id === currentDoctorId);
+  if (!doc) return;
+  editingDoctorId = doc.id;
+  inputDoctorName.value = doc.name;
+  inputDoctorClinic.value = doc.clinic;
+  saveDoctorBtn.disabled = false;
+  sheetDoctorMenu.classList.remove("show");
+  sheetAddDoctor.classList.add("show");
+});
+
+document.getElementById("delete-doctor-btn").addEventListener("click", () => {
+  if (!currentDoctorId) return;
+  doctors = doctors.filter(d => d.id !== currentDoctorId);
+  works = works.filter(w => w.doctorId !== currentDoctorId);
+  payments = payments.filter(p => p.doctorId !== currentDoctorId);
+  saveDoctors(doctors); saveWorks(works); savePayments(payments);
+  sheetDoctorMenu.classList.remove("show");
+  showList();
+});
+
+/* ============================= INIT ============================= */
+
+renderDoctorList();
+
+/* ============================= SERVICE WORKER ============================= */
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("service-worker.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
